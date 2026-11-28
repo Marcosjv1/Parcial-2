@@ -5,8 +5,6 @@ import '../models/reporte.dart';
 import '../widgets/reporte_widgets.dart';
 import '../tema.dart';
 
-// PANTALLA 2: INICIO (la lista de reportes)
-// SOLID (S): la pantalla solo muestra la lista
 class InicioScreen extends StatefulWidget {
   const InicioScreen({super.key});
 
@@ -15,16 +13,14 @@ class InicioScreen extends StatefulWidget {
 }
 
 class _InicioScreenState extends State<InicioScreen> {
-  // Un Future es "una respuesta que llegará después"
   late Future<List<Reporte>> _reportes;
 
   @override
   void initState() {
     super.initState();
-    _reportes = DBHelper.obtenerTodos(); // primera carga de la lista al abrir
+    _reportes = DBHelper.obtenerTodos();
   }
 
-  // Vuelve a leer la base de datos y redibuja la lista
   void _recargar() {
     setState(() {
       _reportes = DBHelper.obtenerTodos();
@@ -32,50 +28,43 @@ class _InicioScreenState extends State<InicioScreen> {
   }
 
   Future<void> _irANuevoReporte() async {
-    // Esperamos a que el usuario regrese del formulario
     await Navigator.pushNamed(context, '/nuevo');
-    _recargar(); // así aparece el reporte que acaba
+    _recargar();
   }
 
-  // Cierra el menú, abre otra pantalla y al regresar recarga
   Future<void> _irA(String ruta) async {
-    Navigator.pop(context); // cierra el Drawer
+    Navigator.pop(context);
     await Navigator.pushNamed(context, ruta);
     _recargar();
   }
 
   Future<void> _irADetalle(Reporte reporte) async {
-    // Mandamos el reporte como argumento a la pantalla
     await Navigator.pushNamed(context, '/detalle', arguments: reporte);
-    _recargar(); // por si lo marcó como resuelto o lo borró
+    _recargar();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mis reportes')), // barra de arriba
-      drawer: _menuLateral(), // al poner drawer, el AppBar muestra solito
-      // Botón flotante de abajo a la derecha
+      appBar: AppBar(title: const Text('Mis reportes')),
+      drawer: _menuLateral(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _irANuevoReporte,
         icon: const Icon(Icons.add_a_photo),
         label: const Text('Reportar'),
       ),
-      // FutureBuilder: según cómo vaya el Future
       body: FutureBuilder<List<Reporte>>(
-        future: _reportes, // el Future al que le está "echando ojo"
-        // snapshot = cómo va el Future en este momento
+        future: _reportes,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator()); // todavía cargando
+            return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
             return Center(child: Text('Error al cargar: ${snapshot.error}'));
           }
 
-          final reportes = snapshot.data ?? []; // si viene null, usamos lista vacía
+          final reportes = snapshot.data ?? [];
           if (reportes.isEmpty) {
-            // Si no hay reportes, explicamos cómo funciona la app
             return Padding(
               padding: const EdgeInsets.all(32),
               child: Column(
@@ -101,15 +90,12 @@ class _InicioScreenState extends State<InicioScreen> {
             );
           }
 
-          // Contamos cuántos siguen pendientes para mostrarlo arriba
           final pendientes = reportes.where((r) => !r.resuelto).length;
 
-          // ListView.builder solo dibuja las tarjetas que se ven
           return ListView.builder(
-            padding: const EdgeInsets.only(bottom: 88), // espacio para que el botón no tape
-            itemCount: reportes.length + 1, // +1 por el resumen de arriba
+            padding: const EdgeInsets.only(bottom: 88),
+            itemCount: reportes.length + 1,
             itemBuilder: (context, i) {
-              // El primer elemento es un resumen
               if (i == 0) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -120,11 +106,9 @@ class _InicioScreenState extends State<InicioScreen> {
                   ),
                 );
               }
-              final reporte = reportes[i - 1]; // -1 porque el 0 es el resumen
-              // Card = tarjeta con sombrita; ListTile = renglón con ícono
+              final reporte = reportes[i - 1];
               return Card(
                 child: ListTile(
-                  // Hero: la foto "vuela" a la pantalla de detalle
                   leading: Hero(
                     tag: 'foto${reporte.id}',
                     child: FotoReporte(reporte: reporte, tamano: 56),
@@ -133,11 +117,11 @@ class _InicioScreenState extends State<InicioScreen> {
                   subtitle: Text(
                     '${reporte.fecha}\n${reporte.descripcion}',
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis, // si es muy largo pone "..."
+                    overflow: TextOverflow.ellipsis,
                   ),
                   isThreeLine: true,
-                  trailing: EstadoChip(estado: reporte.estado), // etiqueta a la derecha
-                  onTap: () => _irADetalle(reporte), // al tocar la tarjeta abre el detalle
+                  trailing: EstadoChip(estado: reporte.estado),
+                  onTap: () => _irADetalle(reporte),
                 ),
               );
             },
@@ -147,13 +131,11 @@ class _InicioScreenState extends State<InicioScreen> {
     );
   }
 
-  // Menú lateral (Drawer)
   Widget _menuLateral() {
     return Drawer(
       child: ListView(
-        padding: EdgeInsets.zero, // para que el encabezado llegue hasta arriba
+        padding: EdgeInsets.zero,
         children: [
-          // Encabezado con imagen de fondo
           const DrawerHeader(
             decoration: BoxDecoration(
               color: azulApp,
@@ -170,41 +152,40 @@ class _InicioScreenState extends State<InicioScreen> {
           ListTile(
             leading: const Icon(Icons.list),
             title: const Text('Mis reportes'),
-            onTap: () => Navigator.pop(context), // solo cierra el menú (ya estamos aquí)
+            onTap: () => Navigator.pop(context),
           ),
           ListTile(
             leading: const Icon(Icons.add_a_photo),
             title: const Text('Nuevo reporte'),
             onTap: () {
-              Navigator.pop(context); // primero cerramos el menú
-              _irANuevoReporte(); // y luego abrimos el formulario
+              Navigator.pop(context);
+              _irANuevoReporte();
             },
           ),
           ListTile(
             leading: const Icon(Icons.grid_view),
             title: const Text('Galería'),
-            onTap: () => _irA('/galeria'), // cuadrícula de reportes
+            onTap: () => _irA('/galeria'),
           ),
           ListTile(
             leading: const Icon(Icons.cloud),
             title: const Text('Reportes de la ciudad'),
-            onTap: () => _irA('/ciudad'), // los que están en el servidor web
+            onTap: () => _irA('/ciudad'),
           ),
           ListTile(
             leading: const Icon(Icons.slideshow),
             title: const Text('Cómo funciona'),
-            onTap: () => _irA('/bienvenida'), // el carrusel de bienvenida
+            onTap: () => _irA('/bienvenida'),
           ),
           ListTile(
             leading: const Icon(Icons.history),
             title: const Text('Historial'),
-            onTap: () => _irA('/historial'), // el archivo plano
+            onTap: () => _irA('/historial'),
           ),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Cerrar sesión'),
             onTap: () {
-              // Regresa al login y borra todas las pantallas anteriores
               Navigator.pushNamedAndRemoveUntil(context, '/', (ruta) => false);
             },
           ),
@@ -213,7 +194,6 @@ class _InicioScreenState extends State<InicioScreen> {
             title: const Text('Acerca de'),
             onTap: () {
               Navigator.pop(context);
-              // showAboutDialog es un diálogo que ya trae Flutter hecho
               showAboutDialog(
                 context: context,
                 applicationName: 'ReportaCalle',

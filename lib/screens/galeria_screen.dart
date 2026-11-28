@@ -4,7 +4,6 @@ import '../database/db_helper.dart';
 import '../models/reporte.dart';
 import '../widgets/reporte_widgets.dart';
 
-// PANTALLA: GALERÍA (cuadrícula)
 class GaleriaScreen extends StatefulWidget {
   const GaleriaScreen({super.key});
 
@@ -13,7 +12,7 @@ class GaleriaScreen extends StatefulWidget {
 }
 
 class _GaleriaScreenState extends State<GaleriaScreen> {
-  late Future<List<Reporte>> _reportes; // la lista que llegará de SQLite
+  late Future<List<Reporte>> _reportes;
 
   @override
   void initState() {
@@ -22,9 +21,8 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
   }
 
   Future<void> _abrir(Reporte reporte) async {
-    // Pasamos el reporte a la pantalla de detalle
     await Navigator.pushNamed(context, '/detalle', arguments: reporte);
-    setState(() => _reportes = DBHelper.obtenerTodos()); // por si cambió algo
+    setState(() => _reportes = DBHelper.obtenerTodos());
   }
 
   @override
@@ -44,11 +42,9 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
           if (reportes.isEmpty) {
             return const Center(child: Text('Todavía no hay reportes'));
           }
-          // GridView.builder: cuadrícula con scroll automático
           return GridView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: reportes.length,
-            // 2 columnas, un poco más altas que anchas
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               mainAxisSpacing: 12,
@@ -60,11 +56,10 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
               return InkWell(
                 onTap: () => _abrir(reporte),
                 child: Card(
-                  clipBehavior: Clip.antiAlias, // recorta la foto a las esquinas redondas
+                  clipBehavior: Clip.antiAlias,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // La foto ocupa todo el espacio que sobra arriba
                       Expanded(
                         child: LayoutBuilder(
                           builder: (context, medidas) => FotoReporte(
@@ -77,7 +72,6 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
                         padding: const EdgeInsets.all(8),
                         child: Row(
                           children: [
-                            // Ícono rojo si es peligroso
                             if (reporte.peligroso)
                               const Padding(
                                 padding: EdgeInsets.only(right: 4),

@@ -1,16 +1,10 @@
-// dart:io para File (leer la foto guardada)
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import '../models/reporte.dart';
 
-// WIDGETS REUTILIZABLES
-// SOLID (S): cada widget hace una sola cosa
-
-// Un ícono distinto para cada tipo de problema
 IconData iconoDeTipo(String tipo) {
-  // switch = según el texto del tipo
   switch (tipo) {
     case 'Bache':
       return Icons.warning_amber;
@@ -21,11 +15,10 @@ IconData iconoDeTipo(String tipo) {
     case 'Fuga de agua':
       return Icons.water_drop_outlined;
     default:
-      return Icons.report_problem_outlined; // para "Otro"
+      return Icons.report_problem_outlined;
   }
 }
 
-// La ilustración (imagen de assets) de cada tipo de problema
 String imagenDeTipo(String tipo) {
   switch (tipo) {
     case 'Bache':
@@ -41,69 +34,59 @@ String imagenDeTipo(String tipo) {
   }
 }
 
-// Color de la urgencia: del verde (1) al rojo (5)
 Color colorDeUrgencia(int nivel) {
   const colores = [
-    Colors.grey, // posición 0 no se usa
-    Color(0xFF43A047), // 1 verde
-    Color(0xFF9CCC65), // 2 verde claro
-    Color(0xFFFFB300), // 3 amarillo
-    Color(0xFFF57C00), // 4 naranja
-    Color(0xFFE53935), // 5 rojo
+    Colors.grey,
+    Color(0xFF43A047),
+    Color(0xFF9CCC65),
+    Color(0xFFFFB300),
+    Color(0xFFF57C00),
+    Color(0xFFE53935),
   ];
   return colores[nivel.clamp(1, 5)];
 }
 
-// Etiquetita de color con el estado: naranja = Pendiente
 class EstadoChip extends StatelessWidget {
   const EstadoChip({super.key, required this.estado});
 
-  final String estado; // el texto que va dentro de la etiqueta
+  final String estado;
 
   @override
   Widget build(BuildContext context) {
     final resuelto = estado == 'Resuelto';
-    // Chip = la etiquetita redondeada de Material
     return Chip(
       label: Text(estado),
-      // El "?
       avatar: Icon(
         resuelto ? Icons.check_circle : Icons.schedule,
         size: 18,
         color: resuelto ? Colors.green : Colors.orange,
       ),
-      visualDensity: VisualDensity.compact, // más chiquita para que quepa en la lista
+      visualDensity: VisualDensity.compact,
     );
   }
 }
 
-// La foto del reporte (o el ícono del tipo si no tiene foto)
 class FotoReporte extends StatelessWidget {
   const FotoReporte({super.key, required this.reporte, required this.tamano});
 
   final Reporte reporte;
-  final double tamano; // 56 en la lista, 320 en el detalle
+  final double tamano;
 
   @override
   Widget build(BuildContext context) {
-    // Si no tiene foto
     if (reporte.imagen == null) return _ilustracion();
-    // ClipRRect redondea las esquinas de la foto
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
-      // Image.file lee la foto desde la ruta guardada en SQLite
       child: Image.file(
         File(reporte.imagen!),
         width: tamano,
         height: tamano,
-        fit: BoxFit.cover, // la recorta para llenar el cuadro sin
-        // Si la foto se borró del teléfono
+        fit: BoxFit.cover,
         errorBuilder: (context, error, stack) => _ilustracion(),
       ),
     );
   }
 
-  // La imagen del tipo
   Widget _ilustracion() {
     return Image.asset(imagenDeTipo(reporte.tipo), width: tamano, height: tamano);
   }

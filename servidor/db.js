@@ -1,5 +1,4 @@
-// Conexión a PostgreSQL con un "pool
-require('dotenv').config(); // lee las variables del archivo .env
+require('dotenv').config();
 const { Pool } = require('pg');
 
 const pool = new Pool({

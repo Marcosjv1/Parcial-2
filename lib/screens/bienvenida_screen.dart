@@ -1,4 +1,3 @@
-// dart:async trae el Timer para que el carrusel avance
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../services/primer_uso_service.dart';
 import '../tema.dart';
 
-// PANTALLA DE BIENVENIDA — Un carrusel
 class BienvenidaScreen extends StatefulWidget {
   const BienvenidaScreen({super.key});
 
@@ -15,7 +13,6 @@ class BienvenidaScreen extends StatefulWidget {
 }
 
 class _BienvenidaScreenState extends State<BienvenidaScreen> {
-  // Los 3 pasos: imagen, título y texto
   static const _pasos = [
     (
       imagen: 'assets/images/bienvenida/paso1.png',
@@ -37,14 +34,13 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
     ),
   ];
 
-  final _controlador = PageController(); // controla qué página se ve
-  Timer? _reloj; // el cronómetro del avance automático
+  final _controlador = PageController();
+  Timer? _reloj;
   int _pagina = 0;
 
   @override
   void initState() {
     super.initState();
-    // Cada 4 segundos pasamos a la siguiente página
     _reloj = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!_controlador.hasClients) return;
       final siguiente = (_pagina + 1) % _pasos.length;
@@ -55,12 +51,11 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
 
   @override
   void dispose() {
-    _reloj?.cancel(); // apagamos el cronómetro al salir
+    _reloj?.cancel();
     _controlador.dispose();
     super.dispose();
   }
 
-  // Termina la bienvenida: si es la primera vez
   Future<void> _terminar() async {
     await PrimerUsoService.marcarVista();
     if (!mounted) return;
@@ -79,12 +74,10 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Botón "Saltar" arriba a la derecha
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(onPressed: _terminar, child: const Text('Saltar')),
             ),
-            // Las páginas deslizables
             Expanded(
               child: PageView.builder(
                 controller: _controlador,
@@ -116,7 +109,6 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
                 },
               ),
             ),
-            // Los puntitos que indican en qué página vas
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(

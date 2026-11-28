@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
 
-// El servicio que pide la huella
 import '../services/auth_service.dart';
 import '../services/historial_service.dart';
 import '../services/primer_uso_service.dart';
 import '../tema.dart';
 
-// PANTALLA 1: LOGIN
-// SOLID (S): la pantalla solo dibuja y reacciona
-
-// Es StatefulWidget porque la pantalla cambia
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -18,32 +13,27 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  bool _verificando = false; // true mientras la ventanita de huella está
-  String? _error; // mensaje de error para mostrar
+  bool _verificando = false;
+  String? _error;
 
-  // initState se ejecuta UNA vez, cuando la pantalla se crea
   @override
   void initState() {
     super.initState();
-    // Pedimos la huella en cuanto se abre la app
     WidgetsBinding.instance.addPostFrameCallback((_) => _desbloquear());
   }
 
   Future<void> _desbloquear() async {
-    if (_verificando) return; // para no abrir dos ventanitas de huella
-    // setState = cambia variables Y redibuja la pantalla
+    if (_verificando) return;
     setState(() {
       _verificando = true;
       _error = null;
     });
 
     try {
-      final ok = await AuthService.autenticar(); // espera a que pongas la huella
-      if (!mounted) return; // si la pantalla ya no existe
+      final ok = await AuthService.autenticar();
+      if (!mounted) return;
       if (ok) {
-        // pushReplacementNamed quita el login de la pila
-        HistorialService.registrar('Inicio de sesión con huella'); // archivo plano
-        // La primera vez mostramos la bienvenida
+        HistorialService.registrar('Inicio de sesión con huella');
         final yaVista = await PrimerUsoService.yaVioBienvenida();
         if (!mounted) return;
         if (yaVista) {
@@ -55,31 +45,26 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       setState(() => _error = 'No se pudo verificar tu identidad');
     } catch (e) {
-      // Aquí caen las Exception que lanza AuthService
       if (mounted) {
-        // Le quitamos
         setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
       }
     } finally {
-      // finally se ejecuta SIEMPRE, haya salido bien o mal
       if (mounted) setState(() => _verificando = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold = el "marco" de la pantalla
     return Scaffold(
-      backgroundColor: azulApp, // el login es todo azul
+      backgroundColor: azulApp,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          // Column acomoda las cosas una debajo de otra
           child: Column(
-            mainAxisSize: MainAxisSize.min, // la columna ocupa solo lo necesario
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset('assets/images/logo.png', width: 140, height: 140), // logo (imagen de assets)
-              const SizedBox(height: 16), // SizedBox = espacio en blanco entre cosas
+              Image.asset('assets/images/logo.png', width: 140, height: 140),
+              const SizedBox(height: 16),
               const Text(
                 'ReportaCalle',
                 style: TextStyle(
@@ -97,25 +82,22 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 32),
               const Text(
                 'Pon tu huella para entrar',
-                style: TextStyle(color: Colors.white70), // blanco un poco transparente
+                style: TextStyle(color: Colors.white70),
               ),
               const SizedBox(height: 12),
-              // Solo se dibuja si hay error
               if (_error != null) ...[
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFFFFCDD2)), // rojo claro
+                  style: const TextStyle(color: Color(0xFFFFCDD2)),
                 ),
                 const SizedBox(height: 12),
               ],
               FilledButton.icon(
-                // Botón blanco con letras azules
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: azulApp,
                 ),
-                // Si onPressed es null el botón se desactiva
                 onPressed: _verificando ? null : _desbloquear,
                 icon: const Icon(Icons.fingerprint),
                 label: Text(_verificando ? 'Verificando...' : 'Entrar con huella'),

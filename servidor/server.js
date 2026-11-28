@@ -1,15 +1,13 @@
-// Servidor web de ReportaCalle
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '10mb' })); // para leer el JSON
+app.use(express.json({ limit: '10mb' }));
 
 const ESTADOS = ['Pendiente', 'Resuelto'];
 
-// Revisa que los datos del reporte sean válidos
 function validar(r) {
   if (!r.tipo || typeof r.tipo !== 'string') return 'El tipo es obligatorio';
   if (!r.descripcion || !String(r.descripcion).trim()) return 'La descripción es obligatoria';
@@ -20,17 +18,16 @@ function validar(r) {
   }
   if (r.referencia != null && String(r.referencia).length > 80) return 'La referencia es muy larga (máx. 80)';
   if (r.estado != null && !ESTADOS.includes(r.estado)) return 'El estado debe ser Pendiente o Resuelto';
-  return null; // null = todo bien
+  return null;
 }
 
-// GET /api/reportes -> lista todos los reportes
 app.get('/api/reportes', async (req, res) => {
   try {
     const r = await pool.query(
       `SELECT id, tipo, descripcion, fecha, estado, latitud, longitud, urgencia, referencia,
               peligroso, to_char(fecha_visto, 'YYYY-MM-DD') AS fecha_visto,
               (foto IS NOT NULL) AS tiene_foto
-       FROM reportes ORDER BY id DESC`); // to_char = la fecha sale como texto simple
+       FROM reportes ORDER BY id DESC`);
     res.json(r.rows);
   } catch (e) {
     console.error(e);
@@ -38,7 +35,6 @@ app.get('/api/reportes', async (req, res) => {
   }
 });
 
-// GET /api/reportes/:id/foto -> regresa la foto como imagen
 app.get('/api/reportes/:id/foto', async (req, res) => {
   try {
     const r = await pool.query('SELECT foto FROM reportes WHERE id = $1', [req.params.id]);
@@ -50,13 +46,11 @@ app.get('/api/reportes/:id/foto', async (req, res) => {
   }
 });
 
-// POST /api/reportes -> guarda un reporte nuevo
 app.post('/api/reportes', async (req, res) => {
   const d = req.body;
   const error = validar(d);
   if (error) return res.status(400).json({ error });
   try {
-    // La foto llega como texto base64
     const foto = d.foto_base64 ? Buffer.from(d.foto_base64, 'base64') : null;
     const r = await pool.query(
       `INSERT INTO reportes
@@ -74,7 +68,6 @@ app.post('/api/reportes', async (req, res) => {
   }
 });
 
-// PUT /api/reportes/:id/estado -> cambia a Pendiente
 app.put('/api/reportes/:id/estado', async (req, res) => {
   const { estado } = req.body;
   if (!ESTADOS.includes(estado)) {
@@ -92,5 +85,4 @@ app.put('/api/reportes/:id/estado', async (req, res) => {
 });
 
 const puerto = process.env.PORT || 3000;
-// '0.0.0.0' para que el emulador (10.0.2.2) pueda entrar
 app.listen(puerto, '0.0.0.0', () => console.log(`Servidor listo en http://localhost:${puerto}`));

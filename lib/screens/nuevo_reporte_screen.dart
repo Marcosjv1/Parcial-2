@@ -1,8 +1,6 @@
-// dart:io para File (mostrar la vista previa de la foto)
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-// Para decir qué permiso queremos
 import 'package:permission_handler/permission_handler.dart';
 
 import '../database/db_helper.dart';
@@ -16,8 +14,6 @@ import '../services/voz_service.dart';
 import '../tema.dart';
 import '../widgets/reporte_widgets.dart';
 
-// PANTALLA 3: NUEVO REPORTE (el formulario)
-// SOLID (S y D): la pantalla no usa los paquetes directo
 class NuevoReporteScreen extends StatefulWidget {
   const NuevoReporteScreen({super.key});
 
@@ -26,22 +22,19 @@ class NuevoReporteScreen extends StatefulWidget {
 }
 
 class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
-  // El "controller" guarda lo que el usuario escribe
   final _descripcionController = TextEditingController();
-  final _voz = VozService(); // nuestro servicio del micrófono
-  // Controller de la referencia del lugar (texto opcional)
+  final _voz = VozService();
   final _referenciaController = TextEditingController();
-  double _urgencia = 3; // slider numérico: de 1 (poco urgente) a 5
+  double _urgencia = 3;
 
-  String _tipo = Reporte.tipos.first; // tipo elegido en el menú
-  String? _imagen; // ruta de la foto elegida
-  bool _escuchando = false; // ¿el micrófono está grabando?
-  bool _guardando = false; // true mientras se obtiene el GPS
-  String _estado = ''; // mensaje mientras se guarda (ej
-  bool _peligroso = false; // campo lógico: ¿es peligroso?
-  DateTime _fechaVisto = DateTime.now(); // selector de fecha: cuándo lo vio
+  String _tipo = Reporte.tipos.first;
+  String? _imagen;
+  bool _escuchando = false;
+  bool _guardando = false;
+  String _estado = '';
+  bool _peligroso = false;
+  DateTime _fechaVisto = DateTime.now();
 
-  // dispose se ejecuta cuando se cierra la pantalla
   @override
   void dispose() {
     _descripcionController.dispose();
@@ -49,21 +42,18 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     super.dispose();
   }
 
-  // GADGET 1: Cámara y galería
   Future<void> _tomarFoto() async {
-    // Primero pedimos permiso de cámara; si lo niega
     final permitido =
         await PermisosService.pedir(context, Permission.camera, 'la cámara');
     if (!permitido) return;
     try {
       final ruta = await CamaraService.tomarFoto();
-      if (ruta != null) setState(() => _imagen = ruta); // guardamos la ruta y se ve la foto
+      if (ruta != null) setState(() => _imagen = ruta);
     } catch (e) {
       _mostrarMensaje('Error con la cámara: $e');
     }
   }
 
-  // La galería no necesita permiso en Android nuevo
   Future<void> _elegirDeGaleria() async {
     try {
       final ruta = await CamaraService.elegirDeGaleria();
@@ -73,22 +63,18 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     }
   }
 
-  // GADGET 2: Micrófono (voz a texto)
   Future<void> _dictar() async {
-    // Si ya está escuchando, el botón sirve para detener
     if (_escuchando) {
       await _voz.detener();
       setState(() => _escuchando = false);
       return;
     }
 
-    // Pedimos permiso del micrófono
     final conPermiso = await PermisosService.pedir(
         context, Permission.microphone, 'el micrófono');
     if (!conPermiso) return;
 
     try {
-      // Preparamos el micrófono
       final permitido = await _voz.iniciar(alTerminar: () {
         if (mounted) setState(() => _escuchando = false);
       });
@@ -97,11 +83,9 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
         return;
       }
 
-      // Guardamos lo que ya estaba escrito para no borrarlo
       final textoAnterior = _descripcionController.text;
-      setState(() => _escuchando = true); // el botón se pone rojo con "Detener"
+      setState(() => _escuchando = true);
 
-      // Cada vez que reconoce palabras
       await _voz.escuchar((textoDictado) {
         _descripcionController.text = '$textoAnterior $textoDictado'.trim();
       });
@@ -111,7 +95,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     }
   }
 
-  // Selector de fecha
   Future<void> _elegirFecha() async {
     final hoy = DateTime.now();
     final elegida = await showDatePicker(
@@ -124,31 +107,25 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     if (elegida != null) setState(() => _fechaVisto = elegida);
   }
 
-  // Convierte una fecha a texto: 2026-11-20
   String _fechaIso(DateTime f) =>
       '${f.year}-${f.month.toString().padLeft(2, '0')}-${f.day.toString().padLeft(2, '0')}';
 
-  // GADGET 3: GPS + guardar en SQLite
   Future<void> _guardar() async {
-    // trim() quita espacios; si no escribió nada
     if (_descripcionController.text.trim().isEmpty) {
       _mostrarMensaje('Escribe o dicta qué problema viste');
       return;
     }
-    // Si el micrófono seguía prendido
     if (_escuchando) {
       await _voz.detener();
       setState(() => _escuchando = false);
     }
     if (!mounted) return;
 
-    // Intentamos obtener la ubicación GPS
     double? latitud;
     double? longitud;
     final conPermiso = await PermisosService.pedir(
         context, Permission.locationWhenInUse, 'la ubicación');
 
-    // Mostramos el circulito de carga con el mensaje
     setState(() {
       _guardando = true;
       _estado = 'Obteniendo tu ubicación GPS...';
@@ -159,7 +136,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
         latitud = posicion.latitude;
         longitud = posicion.longitude;
       } catch (e) {
-        // Si falla el GPS, igual guardamos el reporte pero sin
         _mostrarMensaje('Se guardará sin ubicación: $e');
       }
     } else {
@@ -167,12 +143,9 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     }
     if (mounted) setState(() => _estado = 'Guardando...');
 
-    // Guardamos el reporte en la base de datos
     try {
-      final ahora = DateTime.now(); // fecha y hora de este momento
-      // padLeft(2, '0') hace que 5 minutos se vea "05" y no "5"
+      final ahora = DateTime.now();
       final minutos = ahora.minute.toString().padLeft(2, '0');
-      // Armamos el objeto Reporte con todo lo del formulario
       final reporte = Reporte(
         tipo: _tipo,
         descripcion: _descripcionController.text.trim(),
@@ -180,21 +153,20 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
         imagen: _imagen,
         latitud: latitud,
         longitud: longitud,
-        urgencia: _urgencia.round(), // el slider da decimales
+        urgencia: _urgencia.round(),
         referencia: _referenciaController.text.trim().isEmpty
             ? null
             : _referenciaController.text.trim(),
         peligroso: _peligroso,
         fechaVisto: _fechaIso(_fechaVisto),
       );
-      final idLocal = await DBHelper.insertar(reporte); // INSERT en SQLite
-      await HistorialService.registrar('Reporte guardado: $_tipo'); // archivo plano
+      final idLocal = await DBHelper.insertar(reporte);
+      await HistorialService.registrar('Reporte guardado: $_tipo');
 
-      // Lo mandamos al servidor web
       if (mounted) setState(() => _estado = 'Enviando al servidor...');
       try {
         final idServidor = await ApiService.enviarReporte(reporte);
-        await DBHelper.marcarEnviado(idLocal, idServidor); // guardamos el id del servidor
+        await DBHelper.marcarEnviado(idLocal, idServidor);
         await HistorialService.registrar(
             'Reporte enviado al servidor (id $idServidor)');
         _mostrarMensaje('Reporte guardado y enviado al servidor');
@@ -204,21 +176,19 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
       }
 
       if (!mounted) return;
-      Navigator.pop(context); // regresamos a la lista
+      Navigator.pop(context);
     } catch (e) {
       _mostrarMensaje('Error al guardar: $e');
     } finally {
-      // Pase lo que pase, quitamos el circulito de carga
       if (mounted) setState(() => _guardando = false);
     }
   }
 
-  // Una tarjeta con la ilustración del tipo
   Widget _tarjetaTipo(String tipo) {
     final elegido = tipo == _tipo;
     return InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: () => setState(() => _tipo = tipo), // guardamos lo que eligió
+      onTap: () => setState(() => _tipo = tipo),
       child: Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
@@ -244,16 +214,14 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     );
   }
 
-  // Título de cada paso del formulario
   Widget _paso(int numero, String titulo, String ayuda) {
     return Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(radius: 14, child: Text('$numero')), // el circulito con el número
+          CircleAvatar(radius: 14, child: Text('$numero')),
           const SizedBox(width: 12),
-          // Expanded = ocupa todo el espacio que sobra a la derecha
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -272,7 +240,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     );
   }
 
-  // Atajo para mostrar un mensajito abajo (SnackBar)
   void _mostrarMensaje(String mensaje) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -280,7 +247,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
     );
   }
 
-  // build: dibuja la pantalla
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -288,10 +254,8 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          // PASO 1: foto
           _paso(1, 'Toma una foto del problema',
               'Opcional, pero ayuda a que lo arreglen más rápido'),
-          // Si ya hay foto, la mostramos
           if (_imagen != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -304,7 +268,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
               child: const Icon(Icons.add_a_photo, size: 80, color: Colors.grey),
             ),
           const SizedBox(height: 8),
-          // Los dos botones de foto, uno al lado del otro
           Row(
             children: [
               Expanded(
@@ -324,23 +287,20 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
               ),
             ],
           ),
-          // PASO 2: tipo
           _paso(2, '¿Qué tipo de problema es?', 'Toca la imagen que más se parezca'),
-          // Cuadrícula de 3 columnas con una ilustración por cada tipo
           GridView.count(
             crossAxisCount: 3,
-            shrinkWrap: true, // que mida lo que necesita
-            physics: const NeverScrollableScrollPhysics(), // el scroll lo maneja la pantalla
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
             childAspectRatio: 0.85,
             children: Reporte.tipos.map(_tarjetaTipo).toList(),
           ),
-          // PASO 3: descripción
           _paso(3, 'Describe lo que pasa',
               'Escríbelo o toca "Dictar con voz" y habla'),
           TextField(
-            controller: _descripcionController, // aquí se guarda lo que escribe/dicta
+            controller: _descripcionController,
             maxLines: 5,
             decoration: const InputDecoration(
               labelText: 'Descripción',
@@ -349,7 +309,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          // Botón del micrófono
           ElevatedButton.icon(
             onPressed: _dictar,
             icon: Icon(_escuchando ? Icons.stop : Icons.mic),
@@ -359,9 +318,7 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
               foregroundColor: _escuchando ? Colors.white : null,
             ),
           ),
-          // PASO 4: detalles (número, sí/no y fecha)
           _paso(4, 'Algunos detalles', 'Ayudan a saber qué tan urgente es'),
-          // Entrada numérica: un slider de 1 a 5 que cambia de color
           Card(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -380,7 +337,7 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
                     value: _urgencia,
                     min: Reporte.urgenciaMinima.toDouble(),
                     max: Reporte.urgenciaMaxima.toDouble(),
-                    divisions: 4, // 5 posiciones: 1, 2, 3, 4, 5
+                    divisions: 4,
                     activeColor: colorDeUrgencia(_urgencia.round()),
                     onChanged: (valor) => setState(() => _urgencia = valor),
                   ),
@@ -389,7 +346,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          // Campo de texto: una pista para encontrar el lugar
           TextField(
             controller: _referenciaController,
             maxLength: 80,
@@ -400,7 +356,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
               border: OutlineInputBorder(),
             ),
           ),
-          // Campo lógico: un interruptor de sí / no
           Card(
             child: SwitchListTile(
               title: const Text('¿Es peligroso?'),
@@ -409,7 +364,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
               onChanged: (valor) => setState(() => _peligroso = valor),
             ),
           ),
-          // Selector de fecha: abre el calendario
           Card(
             child: ListTile(
               leading: const Icon(Icons.calendar_month, color: azulApp),
@@ -421,7 +375,6 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          // Aviso para que el usuario sepa que se usará su ubicación
           Card(
             child: ListTile(
               leading: const Icon(Icons.my_location, color: azulApp),
@@ -432,13 +385,12 @@ class _NuevoReporteScreenState extends State<NuevoReporteScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // Mientras guarda: circulito de carga
           if (_guardando)
             Column(
               children: [
                 const CircularProgressIndicator(),
                 const SizedBox(height: 8),
-                Text(_estado), // "Obteniendo tu ubicación GPS...
+                Text(_estado),
               ],
             )
           else

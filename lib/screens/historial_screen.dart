@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../services/historial_service.dart';
 
-// PANTALLA: HISTORIAL (archivo plano)
 class HistorialScreen extends StatefulWidget {
   const HistorialScreen({super.key});
 
@@ -11,7 +10,7 @@ class HistorialScreen extends StatefulWidget {
 }
 
 class _HistorialScreenState extends State<HistorialScreen> {
-  late Future<List<String>> _lineas; // los renglones del archivo
+  late Future<List<String>> _lineas;
 
   @override
   void initState() {
@@ -20,7 +19,6 @@ class _HistorialScreenState extends State<HistorialScreen> {
   }
 
   Future<void> _borrar() async {
-    // Preguntamos antes de borrar
     final seguro = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -71,7 +69,6 @@ class _HistorialScreenState extends State<HistorialScreen> {
             itemCount: lineas.length,
             separatorBuilder: (context, i) => const Divider(height: 1),
             itemBuilder: (context, i) {
-              // Cada renglón es "fecha | acción": lo partimos en dos
               final partes = lineas[i].split(' | ');
               return ListTile(
                 leading: const Icon(Icons.history),

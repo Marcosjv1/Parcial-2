@@ -4,7 +4,6 @@ import '../models/reporte.dart';
 import '../services/api_service.dart';
 import '../widgets/reporte_widgets.dart';
 
-// PANTALLA: REPORTES DE LA CIUDAD (comunicación web)
 class CiudadScreen extends StatefulWidget {
   const CiudadScreen({super.key});
 
@@ -13,7 +12,7 @@ class CiudadScreen extends StatefulWidget {
 }
 
 class _CiudadScreenState extends State<CiudadScreen> {
-  late Future<List<Reporte>> _reportes; // la lista que llegará del servidor
+  late Future<List<Reporte>> _reportes;
 
   @override
   void initState() {
@@ -21,24 +20,21 @@ class _CiudadScreenState extends State<CiudadScreen> {
     _reportes = ApiService.obtenerReportes();
   }
 
-  // Vuelve a pedir la lista al servidor
   Future<void> _recargar() async {
     setState(() => _reportes = ApiService.obtenerReportes());
-    await _reportes.catchError((_) => <Reporte>[]); // para que el circulito termine
+    await _reportes.catchError((_) => <Reporte>[]);
   }
 
-  // Muestra todos los datos de un reporte del servidor
   void _verDetalle(Reporte r) {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true, // para que quepa la foto grande
+      isScrollControlled: true,
       builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // La foto que se subió al servidor (si tiene)
             if (r.fotoUrl != null) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -95,7 +91,6 @@ class _CiudadScreenState extends State<CiudadScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            // Si el servidor está apagado
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
@@ -116,7 +111,6 @@ class _CiudadScreenState extends State<CiudadScreen> {
             );
           }
           final reportes = snapshot.data ?? [];
-          // RefreshIndicator: jalar la lista hacia abajo la recarga
           return RefreshIndicator(
             onRefresh: _recargar,
             child: reportes.isEmpty
@@ -143,7 +137,6 @@ class _CiudadScreenState extends State<CiudadScreen> {
                       final r = reportes[i - 1];
                       return Card(
                         child: ListTile(
-                          // Foto del servidor; si no tiene, la ilustración del tipo
                           leading: ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: r.fotoUrl != null
@@ -156,7 +149,6 @@ class _CiudadScreenState extends State<CiudadScreen> {
                                 : Image.asset(imagenDeTipo(r.tipo), width: 56),
                           ),
                           title: Row(children: [
-                            // Flexible: si el nombre es largo se recorta en vez
                             Flexible(
                                 child: Text(r.tipo, overflow: TextOverflow.ellipsis)),
                             if (r.peligroso) ...[
