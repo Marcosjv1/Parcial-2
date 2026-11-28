@@ -6,16 +6,10 @@ import '../services/historial_service.dart';
 import '../services/primer_uso_service.dart';
 import '../tema.dart';
 
-// ============================================================
 // PANTALLA 1: LOGIN
-// Es lo primero que ves. Pide la huella (o el PIN del teléfono).
-// Si es correcta, te manda a la lista de reportes.
-// ¿Por qué huella? Tus reportes guardan fotos y lugares por donde
-// pasas, así que solo tú deberías poder verlos.
-// SOLID (S): la pantalla solo dibuja y reacciona; la huella la pide AuthService.
-// ============================================================
+// SOLID (S): la pantalla solo dibuja y reacciona
 
-// Es StatefulWidget porque la pantalla cambia (botón "Verificando...", mensaje de error)
+// Es StatefulWidget porque la pantalla cambia
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -24,20 +18,19 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  bool _verificando = false; // true mientras la ventanita de huella está abierta
-  String? _error; // mensaje de error para mostrar (null = no hay error)
+  bool _verificando = false; // true mientras la ventanita de huella está
+  String? _error; // mensaje de error para mostrar
 
   // initState se ejecuta UNA vez, cuando la pantalla se crea
   @override
   void initState() {
     super.initState();
-    // Pedimos la huella en cuanto se abre la app.
-    // addPostFrameCallback = "espera a que la pantalla termine de dibujarse y luego hazlo"
+    // Pedimos la huella en cuanto se abre la app
     WidgetsBinding.instance.addPostFrameCallback((_) => _desbloquear());
   }
 
   Future<void> _desbloquear() async {
-    if (_verificando) return; // para no abrir dos ventanitas de huella al mismo tiempo
+    if (_verificando) return; // para no abrir dos ventanitas de huella
     // setState = cambia variables Y redibuja la pantalla
     setState(() {
       _verificando = true;
@@ -46,12 +39,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final ok = await AuthService.autenticar(); // espera a que pongas la huella
-      if (!mounted) return; // si la pantalla ya no existe, no hacemos nada
+      if (!mounted) return; // si la pantalla ya no existe
       if (ok) {
-        // pushReplacementNamed quita el login de la pila de pantallas:
-        // así el botón "atrás" no regresa a esta pantalla.
+        // pushReplacementNamed quita el login de la pila
         HistorialService.registrar('Inicio de sesión con huella'); // archivo plano
-        // La primera vez mostramos la bienvenida; después vamos directo a la lista
+        // La primera vez mostramos la bienvenida
         final yaVista = await PrimerUsoService.yaVioBienvenida();
         if (!mounted) return;
         if (yaVista) {
@@ -65,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       // Aquí caen las Exception que lanza AuthService
       if (mounted) {
-        // Le quitamos el "Exception: " del principio para que se lea bonito
+        // Le quitamos
         setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
       }
     } finally {
@@ -84,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.all(32),
           // Column acomoda las cosas una debajo de otra
           child: Column(
-            mainAxisSize: MainAxisSize.min, // la columna ocupa solo lo necesario (queda centrada)
+            mainAxisSize: MainAxisSize.min, // la columna ocupa solo lo necesario
             children: [
               Image.asset('assets/images/logo.png', width: 140, height: 140), // logo (imagen de assets)
               const SizedBox(height: 16), // SizedBox = espacio en blanco entre cosas
@@ -108,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: TextStyle(color: Colors.white70), // blanco un poco transparente
               ),
               const SizedBox(height: 12),
-              // Solo se dibuja si hay error. Los "..." meten varios widgets a la vez
+              // Solo se dibuja si hay error
               if (_error != null) ...[
                 Text(
                   _error!,
@@ -123,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   backgroundColor: Colors.white,
                   foregroundColor: azulApp,
                 ),
-                // Si onPressed es null el botón se desactiva (mientras verifica)
+                // Si onPressed es null el botón se desactiva
                 onPressed: _verificando ? null : _desbloquear,
                 icon: const Icon(Icons.fingerprint),
                 label: Text(_verificando ? 'Verificando...' : 'Entrar con huella'),

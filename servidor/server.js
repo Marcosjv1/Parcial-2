@@ -1,15 +1,15 @@
-// Servidor web de ReportaCalle: recibe reportes de la app y los guarda en PostgreSQL
+// Servidor web de ReportaCalle
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '10mb' })); // para leer el JSON (la foto viaja dentro, por eso el límite)
+app.use(express.json({ limit: '10mb' })); // para leer el JSON
 
 const ESTADOS = ['Pendiente', 'Resuelto'];
 
-// Revisa que los datos del reporte sean válidos (reglas de negocio)
+// Revisa que los datos del reporte sean válidos
 function validar(r) {
   if (!r.tipo || typeof r.tipo !== 'string') return 'El tipo es obligatorio';
   if (!r.descripcion || !String(r.descripcion).trim()) return 'La descripción es obligatoria';
@@ -23,8 +23,7 @@ function validar(r) {
   return null; // null = todo bien
 }
 
-// GET /api/reportes -> lista todos los reportes (los más nuevos primero)
-// No mandamos la foto aquí (pesa mucho); solo avisamos si tiene (tiene_foto).
+// GET /api/reportes -> lista todos los reportes
 app.get('/api/reportes', async (req, res) => {
   try {
     const r = await pool.query(
@@ -51,13 +50,13 @@ app.get('/api/reportes/:id/foto', async (req, res) => {
   }
 });
 
-// POST /api/reportes -> guarda un reporte nuevo (con su foto si la trae)
+// POST /api/reportes -> guarda un reporte nuevo
 app.post('/api/reportes', async (req, res) => {
   const d = req.body;
   const error = validar(d);
   if (error) return res.status(400).json({ error });
   try {
-    // La foto llega como texto base64; la volvemos bytes para guardarla en la BD
+    // La foto llega como texto base64
     const foto = d.foto_base64 ? Buffer.from(d.foto_base64, 'base64') : null;
     const r = await pool.query(
       `INSERT INTO reportes
@@ -75,7 +74,7 @@ app.post('/api/reportes', async (req, res) => {
   }
 });
 
-// PUT /api/reportes/:id/estado -> cambia a Pendiente o Resuelto
+// PUT /api/reportes/:id/estado -> cambia a Pendiente
 app.put('/api/reportes/:id/estado', async (req, res) => {
   const { estado } = req.body;
   if (!ESTADOS.includes(estado)) {

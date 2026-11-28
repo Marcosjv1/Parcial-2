@@ -2,7 +2,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-// url_launcher abre links en otras apps (Google Maps o el navegador)
+// url_launcher abre links en otras apps
 import 'package:url_launcher/url_launcher.dart';
 
 import '../database/db_helper.dart';
@@ -11,27 +11,21 @@ import '../services/api_service.dart';
 import '../services/historial_service.dart';
 import '../widgets/reporte_widgets.dart';
 
-// ============================================================
 // PANTALLA 4: DETALLE
-// Muestra un reporte completo: foto (con animación Hero), tipo,
-// estado, descripción, coordenadas y el botón para abrir Google Maps.
-// También deja marcarlo como resuelto, borrarlo o (re)enviarlo al servidor.
-// SOLID (S): la pantalla solo muestra el reporte; guardar y borrar lo hace DBHelper.
-// ============================================================
+// SOLID (S): la pantalla solo muestra el reporte
 
-// Es StatelessWidget porque no guarda nada; al cambiar algo regresa a la lista
+// Es StatelessWidget porque no guarda nada
 class DetalleScreen extends StatelessWidget {
   const DetalleScreen({super.key});
 
-  // Arma un link de Google Maps con la latitud y longitud guardadas
-  // y lo abre con url_launcher (se abre la app de Maps o el navegador).
+  // Arma un link de Google Maps con la latitud y longitud
   Future<void> _abrirMapa(BuildContext context, Reporte reporte) async {
     final url = Uri.parse(
       'https://www.google.com/maps/search/?api=1'
       '&query=${reporte.latitud},${reporte.longitud}',
     );
     try {
-      // externalApplication = que lo abra afuera de nuestra app (en Maps)
+      // externalApplication = que lo abra afuera de nuestra app
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } catch (e) {
       if (!context.mounted) return;
@@ -39,14 +33,13 @@ class DetalleScreen extends StatelessWidget {
     }
   }
 
-  // Cambia el reporte a "Resuelto" (o de regreso a "Pendiente")
+  // Cambia el reporte a "Resuelto
   Future<void> _cambiarEstado(BuildContext context, Reporte reporte) async {
     final nuevo = reporte.resuelto ? 'Pendiente' : 'Resuelto'; // lo contrario de lo que tiene
     try {
       await DBHelper.actualizarEstado(reporte.id!, nuevo); // UPDATE en SQLite
       await HistorialService.registrar('${reporte.tipo} marcado como $nuevo');
-      // Si el reporte ya estaba en el servidor, también le avisamos a PostgreSQL (PUT).
-      // Si no hay conexión, el cambio queda guardado en el teléfono y seguimos.
+      // Si el reporte ya estaba en el servidor
       var aviso = '';
       if (reporte.servidorId != null) {
         try {
@@ -65,7 +58,7 @@ class DetalleScreen extends StatelessWidget {
     }
   }
 
-  // Manda al servidor un reporte que no se pudo enviar al guardarlo
+  // Manda al servidor un reporte que no se pudo enviar
   Future<void> _enviar(BuildContext context, Reporte reporte) async {
     try {
       final idServidor = await ApiService.enviarReporte(reporte); // POST
@@ -83,13 +76,13 @@ class DetalleScreen extends StatelessWidget {
 
   // Muestra cómo se guarda el reporte (serializado en JSON)
   void _verJson(BuildContext context, Reporte reporte) {
-    // withIndent('  ') = lo acomoda con sangría para que se lea fácil
+    // withIndent(' ') = lo acomoda con sangría para que se lea
     final json = const JsonEncoder.withIndent('  ').convert(reporte.toMap());
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Datos guardados (JSON)'),
-        // SelectableText deja copiar el texto; el scroll por si es largo
+        // SelectableText deja copiar el texto
         content: SingleChildScrollView(child: SelectableText(json)),
         actions: [
           TextButton(
@@ -121,8 +114,7 @@ class DetalleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // La pantalla de inicio nos mandó el reporte como "arguments"
-    // al navegar (pushNamed). Aquí lo recibimos.
+    // La pantalla de inicio nos mandó el reporte
     final reporte = ModalRoute.of(context)!.settings.arguments as Reporte;
 
     return Scaffold(
@@ -146,7 +138,7 @@ class DetalleScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Mismo tag que en la lista, para que funcione la animación Hero
+          // Mismo tag que en la lista
           Hero(
             tag: 'foto${reporte.id}',
             child: reporte.imagen != null
@@ -163,13 +155,13 @@ class DetalleScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          // ---- Sección: descripción ----
+          // Sección: descripción
           const Text('Descripción',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text(reporte.descripcion, style: const TextStyle(fontSize: 18)),
           const SizedBox(height: 24),
-          // ---- Sección: detalles (los datos del paso 4 del formulario) ----
+          // Sección: detalles (los datos del paso 4 del formulario)
           const Text('Detalles',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
@@ -182,11 +174,11 @@ class DetalleScreen extends StatelessWidget {
           Text('¿Es peligroso?: ${reporte.peligroso ? 'Sí' : 'No'}'),
           if (reporte.fechaVisto != null) Text('Lo viste el: ${reporte.fechaVisto}'),
           const SizedBox(height: 24),
-          // ---- Sección: ubicación ----
+          // Sección: ubicación
           const Text('Ubicación',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          // Si tiene coordenadas mostramos el botón del mapa, si no, un aviso
+          // Si tiene coordenadas mostramos el botón del mapa
           if (reporte.latitud != null) ...[
             Text(
               // toStringAsFixed(5) = solo 5 decimales
@@ -202,7 +194,7 @@ class DetalleScreen extends StatelessWidget {
           ] else
             const Text('Este reporte no tiene ubicación'),
           const SizedBox(height: 24),
-          // ---- Sección: cambiar estado ----
+          // Sección: cambiar estado
           const Text('¿Ya lo arreglaron?',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
@@ -215,11 +207,11 @@ class DetalleScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          // ---- Sección: servidor web ----
+          // Sección: servidor web
           const Text('Servidor',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          // Si ya se mandó, lo decimos; si no, botón para intentarlo otra vez
+          // Si ya se mandó, lo decimos
           if (reporte.enviado)
             const Row(children: [
               Icon(Icons.cloud_done, color: Colors.green),

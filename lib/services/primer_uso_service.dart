@@ -5,12 +5,8 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart';
 
-// ============================================================
-// PRIMER USO — Sirve para mostrar la pantalla de bienvenida solo
-// la primera vez. Guarda una marca en un archivo plano chiquito
-// (bienvenida_vista.txt); si el archivo existe, ya la vio.
-// SOLID (S): este servicio solo sabe de esa marca.
-// ============================================================
+// PRIMER USO — Sirve para mostrar la pantalla de bienvenida
+// SOLID (S): este servicio solo sabe de esa marca
 class PrimerUsoService {
   static Future<File> _archivo() async {
     final carpeta = await getApplicationDocumentsDirectory();
@@ -22,7 +18,7 @@ class PrimerUsoService {
     try {
       return await (await _archivo()).exists();
     } catch (_) {
-      return true; // si algo falla, mejor no estorbar al usuario
+      return true; // si algo falla, mejor no estorbar
     }
   }
 

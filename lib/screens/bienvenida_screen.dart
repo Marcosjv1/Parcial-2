@@ -1,4 +1,4 @@
-// dart:async trae el Timer para que el carrusel avance solito
+// dart:async trae el Timer para que el carrusel avance
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,13 +6,7 @@ import 'package:flutter/material.dart';
 import '../services/primer_uso_service.dart';
 import '../tema.dart';
 
-// ============================================================
-// PANTALLA DE BIENVENIDA — Un carrusel (PageView) con 3 imágenes
-// que explica cómo funciona la app. Avanza solo cada 4 segundos,
-// o se puede deslizar con el dedo.
-// Se muestra la primera vez que entras y también desde el menú
-// ("Cómo funciona").
-// ============================================================
+// PANTALLA DE BIENVENIDA — Un carrusel
 class BienvenidaScreen extends StatefulWidget {
   const BienvenidaScreen({super.key});
 
@@ -50,7 +44,7 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
   @override
   void initState() {
     super.initState();
-    // Cada 4 segundos pasamos a la siguiente página (y volvemos a la primera al final)
+    // Cada 4 segundos pasamos a la siguiente página
     _reloj = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!_controlador.hasClients) return;
       final siguiente = (_pagina + 1) % _pasos.length;
@@ -66,8 +60,7 @@ class _BienvenidaScreenState extends State<BienvenidaScreen> {
     super.dispose();
   }
 
-  // Termina la bienvenida: si es la primera vez, vamos a la lista;
-  // si venimos del menú, solo regresamos.
+  // Termina la bienvenida: si es la primera vez
   Future<void> _terminar() async {
     await PrimerUsoService.marcarVista();
     if (!mounted) return;

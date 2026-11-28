@@ -1,4 +1,4 @@
-// Conexión a PostgreSQL con un "pool" (varias conexiones reutilizables)
+// Conexión a PostgreSQL con un "pool
 require('dotenv').config(); // lee las variables del archivo .env
 const { Pool } = require('pg');
 

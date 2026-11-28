@@ -4,12 +4,7 @@ import '../models/reporte.dart';
 import '../services/api_service.dart';
 import '../widgets/reporte_widgets.dart';
 
-// ============================================================
 // PANTALLA: REPORTES DE LA CIUDAD (comunicación web)
-// Consulta los reportes guardados en la base de datos PostgreSQL
-// del servidor (GET /api/reportes) y los muestra en una lista.
-// Se puede jalar hacia abajo para recargar (RefreshIndicator).
-// ============================================================
 class CiudadScreen extends StatefulWidget {
   const CiudadScreen({super.key});
 
@@ -32,7 +27,7 @@ class _CiudadScreenState extends State<CiudadScreen> {
     await _reportes.catchError((_) => <Reporte>[]); // para que el circulito termine
   }
 
-  // Muestra todos los datos de un reporte del servidor en una hoja de abajo
+  // Muestra todos los datos de un reporte del servidor
   void _verDetalle(Reporte r) {
     showModalBottomSheet(
       context: context,
@@ -100,7 +95,7 @@ class _CiudadScreenState extends State<CiudadScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            // Si el servidor está apagado, lo explicamos y dejamos reintentar
+            // Si el servidor está apagado
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
@@ -161,7 +156,7 @@ class _CiudadScreenState extends State<CiudadScreen> {
                                 : Image.asset(imagenDeTipo(r.tipo), width: 56),
                           ),
                           title: Row(children: [
-                            // Flexible: si el nombre es largo se recorta en vez de desbordarse
+                            // Flexible: si el nombre es largo se recorta en vez
                             Flexible(
                                 child: Text(r.tipo, overflow: TextOverflow.ellipsis)),
                             if (r.peligroso) ...[

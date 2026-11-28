@@ -1,42 +1,34 @@
-// dart:convert trae jsonEncode y jsonDecode para trabajar con JSON
+// dart:convert trae jsonEncode y jsonDecode para trabajar
 import 'dart:convert';
 
-// ============================================================
-// MODELO — La clase Reporte es "el molde" de un problema en la calle.
-// Cada vez que reportas algo, se crea un objeto Reporte con estos datos.
-// Aquí NO hay pantallas ni base de datos, solo los datos y cómo
-// convertirlos a otro formato (Map / JSON) para poder guardarlos.
-// SOLID (S - Responsabilidad única): esta clase solo guarda los datos y
-// sabe convertirse a Map/JSON. No dibuja nada ni toca la base de datos.
-// ============================================================
+// MODELO — La clase Reporte es "el molde" de un problema
+// SOLID (S - Responsabilidad única)
 class Reporte {
   // El "?" significa que puede ser null (vacío)
-  int? id; // lo asigna SQLite automáticamente, por eso al crear el reporte va vacío
-  String tipo; // Bache, Luminaria apagada, Basura...
+  int? id; // lo asigna SQLite automáticamente
+  String tipo; // Bache, Luminaria apagada, Basura
   String descripcion; // lo que escribiste o dictaste
-  String fecha; // la guardamos como texto, ej. "15/11/2026 20:30"
+  String fecha; // la guardamos como texto, ej
   String estado; // 'Pendiente' o 'Resuelto'
-  String? imagen; // ruta de la foto en el teléfono (puede no tener foto)
+  String? imagen; // ruta de la foto en el teléfono
   double? latitud; // coordenadas GPS de dónde está el problema
   double? longitud; // (pueden ser null si el GPS falló)
 
-  // ---- Campos nuevos del proyecto final ----
-  int urgencia; // qué tan urgente es, de 1 (poco) a 5 (muchísimo): entrada numérica (slider)
-  String? referencia; // referencia del lugar, ej. "frente a la tienda" (texto, opcional)
-  bool peligroso; // ¿es peligroso? (campo lógico: sí / no)
-  String? fechaVisto; // cuándo lo vio el usuario, ej. "2026-11-20" (selector de fecha)
+  // Campos nuevos del proyecto final
+  int urgencia; // qué tan urgente es, de 1 (poco) a 5
+  String? referencia; // referencia del lugar, ej
+  bool peligroso; // ¿es peligroso?
+  String? fechaVisto; // cuándo lo vio el usuario, ej
   bool enviado; // ¿ya se mandó al servidor web?
-  int? servidorId; // el id que le dio PostgreSQL (sirve para avisarle cuando se resuelve)
-  String? fotoUrl; // dirección de la foto en el servidor (solo en reportes que vienen de la web)
+  int? servidorId; // el id que le dio PostgreSQL
+  String? fotoUrl; // dirección de la foto en el servidor
 
   // Regla de negocio: la urgencia va de 1 a 5
   static const int urgenciaMinima = 1;
   static const int urgenciaMaxima = 5;
 
-  // Los tipos de problema que se pueden reportar (salen en el menú del formulario).
-  // SOLID (O - Abierto/cerrado): para agregar un tipo nuevo solo se añade aquí,
-  // sin modificar las pantallas.
-  // Es static porque es la misma lista para todos los reportes.
+  // Los tipos de problema que se pueden reportar
+  // SOLID (O - Abierto/cerrado)
   static const List<String> tipos = [
     'Bache',
     'Luminaria apagada',
@@ -45,8 +37,7 @@ class Reporte {
     'Otro',
   ];
 
-  // Constructor: así se crea un Reporte nuevo.
-  // "required" = obligatorio pasarlo; los demás son opcionales.
+  // Constructor: así se crea un Reporte nuevo
   Reporte({
     this.id,
     required this.tipo,
@@ -71,13 +62,10 @@ class Reporte {
     return textos[nivel.clamp(1, 5)];
   }
 
-  // Getter: un atajo para preguntar "¿ya está resuelto?" sin comparar textos cada vez
+  // Getter: un atajo para preguntar "¿ya está resuelto?" sin
   bool get resuelto => estado == 'Resuelto';
 
-  // toMap: pasa el Reporte a un Map (clave: valor), que es básicamente un JSON.
-  // SQLite no entiende objetos de Dart, pero sí un Map. Por eso lo usamos al guardar.
-  // Cada clave tiene que llamarse igual que la columna de la tabla.
-  // SQLite no tiene tipo bool, por eso true/false se guardan como 1/0.
+  // toMap: pasa el Reporte a un Map (clave: valor)
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -97,9 +85,7 @@ class Reporte {
     };
   }
 
-  // fromMap: lo contrario. Agarra una fila que viene de SQLite (o del servidor)
-  // y la vuelve a convertir en un objeto Reporte que la app sí puede usar.
-  // "factory" es un constructor que puede hacer cosas antes de crear el objeto.
+  // fromMap: lo contrario
   factory Reporte.fromMap(Map<String, dynamic> map) {
     return Reporte(
       id: map['id'] as int?, // "as" le dice a Dart de qué tipo es el dato
@@ -120,11 +106,10 @@ class Reporte {
     );
   }
 
-  // SQLite manda 1/0 y el servidor manda true/false: esto acepta los dos
+  // SQLite manda 1/0 y el servidor manda true/false
   static bool _aBool(dynamic valor) => valor == true || valor == 1;
 
-  // toApi: el JSON que se le manda al servicio web (Node.js).
-  // Aquí sí van true/false, y no se manda la foto ni el id local.
+  // toApi: el JSON que se le manda al servicio web (Node.js)
   Map<String, dynamic> toApi() {
     return {
       'tipo': tipo,
@@ -140,8 +125,7 @@ class Reporte {
     };
   }
 
-  // toJson / fromJson: lo mismo, pero en texto JSON ("serializar").
-  // Lo usamos en el detalle con el botón { } para enseñar cómo se guardan los datos.
+  // toJson / fromJson: lo mismo, pero en texto JSON
   String toJson() => jsonEncode(toMap()); // Map -> texto JSON
 
   // texto JSON -> Map -> Reporte

@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/historial_service.dart';
 
-// ============================================================
 // PANTALLA: HISTORIAL (archivo plano)
-// Lee el archivo historial.txt y muestra un renglón por acción,
-// la más nueva arriba. También deja borrar el archivo.
-// ============================================================
 class HistorialScreen extends StatefulWidget {
   const HistorialScreen({super.key});
 

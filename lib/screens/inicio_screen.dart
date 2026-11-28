@@ -5,15 +5,8 @@ import '../models/reporte.dart';
 import '../widgets/reporte_widgets.dart';
 import '../tema.dart';
 
-// ============================================================
 // PANTALLA 2: INICIO (la lista de reportes)
-// Tiene la estructura que pide el profe:
-//   - Scaffold: el "marco" de la pantalla
-//   - AppBar:   la barra de arriba con el título
-//   - Drawer:   el menú lateral (botón de 3 rayitas)
-//   - FutureBuilder: carga los reportes de SQLite sin congelar la app
-// SOLID (S): la pantalla solo muestra la lista; los datos se los pide a DBHelper.
-// ============================================================
+// SOLID (S): la pantalla solo muestra la lista
 class InicioScreen extends StatefulWidget {
   const InicioScreen({super.key});
 
@@ -22,16 +15,13 @@ class InicioScreen extends StatefulWidget {
 }
 
 class _InicioScreenState extends State<InicioScreen> {
-  // Un Future es "una respuesta que llegará después". Leer SQLite tarda
-  // un poquito, así que guardamos la promesa aquí y el FutureBuilder
-  // se encarga de esperar y redibujar cuando lleguen los datos.
-  // "late" = le damos valor después, en initState.
+  // Un Future es "una respuesta que llegará después"
   late Future<List<Reporte>> _reportes;
 
   @override
   void initState() {
     super.initState();
-    _reportes = DBHelper.obtenerTodos(); // primera carga de la lista al abrir la pantalla
+    _reportes = DBHelper.obtenerTodos(); // primera carga de la lista al abrir
   }
 
   // Vuelve a leer la base de datos y redibuja la lista
@@ -42,12 +32,12 @@ class _InicioScreenState extends State<InicioScreen> {
   }
 
   Future<void> _irANuevoReporte() async {
-    // Esperamos a que el usuario regrese del formulario y recargamos
+    // Esperamos a que el usuario regrese del formulario
     await Navigator.pushNamed(context, '/nuevo');
-    _recargar(); // así aparece el reporte que acaba de guardar
+    _recargar(); // así aparece el reporte que acaba
   }
 
-  // Cierra el menú, abre otra pantalla y al regresar recarga la lista
+  // Cierra el menú, abre otra pantalla y al regresar recarga
   Future<void> _irA(String ruta) async {
     Navigator.pop(context); // cierra el Drawer
     await Navigator.pushNamed(context, ruta);
@@ -55,7 +45,7 @@ class _InicioScreenState extends State<InicioScreen> {
   }
 
   Future<void> _irADetalle(Reporte reporte) async {
-    // Mandamos el reporte como argumento a la pantalla de detalle
+    // Mandamos el reporte como argumento a la pantalla
     await Navigator.pushNamed(context, '/detalle', arguments: reporte);
     _recargar(); // por si lo marcó como resuelto o lo borró
   }
@@ -64,17 +54,14 @@ class _InicioScreenState extends State<InicioScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Mis reportes')), // barra de arriba
-      drawer: _menuLateral(), // al poner drawer, el AppBar muestra solito el botón de 3 rayitas
+      drawer: _menuLateral(), // al poner drawer, el AppBar muestra solito
       // Botón flotante de abajo a la derecha
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _irANuevoReporte,
         icon: const Icon(Icons.add_a_photo),
         label: const Text('Reportar'),
       ),
-      // FutureBuilder: según cómo vaya el Future, muestra algo distinto:
-      //   esperando -> circulito de carga
-      //   error     -> mensaje de error
-      //   listo     -> la lista (o un mensaje si está vacía)
+      // FutureBuilder: según cómo vaya el Future
       body: FutureBuilder<List<Reporte>>(
         future: _reportes, // el Future al que le está "echando ojo"
         // snapshot = cómo va el Future en este momento
@@ -117,9 +104,9 @@ class _InicioScreenState extends State<InicioScreen> {
           // Contamos cuántos siguen pendientes para mostrarlo arriba
           final pendientes = reportes.where((r) => !r.resuelto).length;
 
-          // ListView.builder solo dibuja las tarjetas que se ven en pantalla (más eficiente)
+          // ListView.builder solo dibuja las tarjetas que se ven
           return ListView.builder(
-            padding: const EdgeInsets.only(bottom: 88), // espacio para que el botón no tape la última
+            padding: const EdgeInsets.only(bottom: 88), // espacio para que el botón no tape
             itemCount: reportes.length + 1, // +1 por el resumen de arriba
             itemBuilder: (context, i) {
               // El primer elemento es un resumen
@@ -134,11 +121,10 @@ class _InicioScreenState extends State<InicioScreen> {
                 );
               }
               final reporte = reportes[i - 1]; // -1 porque el 0 es el resumen
-              // Card = tarjeta con sombrita; ListTile = renglón con ícono, título y subtítulo
+              // Card = tarjeta con sombrita; ListTile = renglón con ícono
               return Card(
                 child: ListTile(
-                  // Hero: la foto "vuela" a la pantalla de detalle.
-                  // Funciona porque aquí y en el detalle usamos el MISMO tag.
+                  // Hero: la foto "vuela" a la pantalla de detalle
                   leading: Hero(
                     tag: 'foto${reporte.id}',
                     child: FotoReporte(reporte: reporte, tamano: 56),
@@ -167,7 +153,7 @@ class _InicioScreenState extends State<InicioScreen> {
       child: ListView(
         padding: EdgeInsets.zero, // para que el encabezado llegue hasta arriba
         children: [
-          // Encabezado con imagen de fondo (assets/images/fondo_menu.png)
+          // Encabezado con imagen de fondo
           const DrawerHeader(
             decoration: BoxDecoration(
               color: azulApp,
@@ -219,7 +205,6 @@ class _InicioScreenState extends State<InicioScreen> {
             title: const Text('Cerrar sesión'),
             onTap: () {
               // Regresa al login y borra todas las pantallas anteriores
-              // ((ruta) => false significa "no dejes ninguna")
               Navigator.pushNamedAndRemoveUntil(context, '/', (ruta) => false);
             },
           ),

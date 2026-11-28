@@ -4,13 +4,7 @@ import '../database/db_helper.dart';
 import '../models/reporte.dart';
 import '../widgets/reporte_widgets.dart';
 
-// ============================================================
 // PANTALLA: GALERÍA (cuadrícula)
-// Muestra los reportes del teléfono en una cuadrícula de 2 columnas
-// con GridView.builder, que hace scroll solo y dibuja únicamente
-// las tarjetas que se ven en pantalla.
-// Al tocar una, se abre el detalle (le pasamos el reporte).
-// ============================================================
 class GaleriaScreen extends StatefulWidget {
   const GaleriaScreen({super.key});
 
@@ -28,7 +22,7 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
   }
 
   Future<void> _abrir(Reporte reporte) async {
-    // Pasamos el reporte a la pantalla de detalle con "arguments"
+    // Pasamos el reporte a la pantalla de detalle
     await Navigator.pushNamed(context, '/detalle', arguments: reporte);
     setState(() => _reportes = DBHelper.obtenerTodos()); // por si cambió algo
   }
